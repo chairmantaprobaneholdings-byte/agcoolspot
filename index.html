@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AG COOL SPOT</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+body {margin:0;font-family:Poppins;background:#020617;color:white;}
+header {text-align:center;padding:60px;background:linear-gradient(135deg,#0ea5e9,#22c55e);}
+section {padding:40px;max-width:1100px;margin:auto;}
+h2 {text-align:center;color:#22c55e;}
+.menu {display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+.item {background:#0f172a;padding:15px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;}
+button {background:#22c55e;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;}
+.cart {background:#111827;padding:20px;border-radius:10px;}
+input,select {width:100%;padding:10px;margin:5px 0;border:none;border-radius:5px;}
+iframe {width:100%;height:300px;border-radius:10px;border:none;}
+.btn {display:inline-block;padding:10px 20px;background:#22c55e;color:black;border-radius:8px;text-decoration:none;}
+.social {text-align:center;margin-top:20px;}
+.social a {margin:0 10px;font-size:24px;text-decoration:none;}
+.whatsapp {position:fixed;bottom:20px;right:20px;background:#25D366;padding:15px;border-radius:50%;font-size:20px;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>AG COOL SPOT</h1>
+<p>Cool Drinks • Fresh Bites • Good Vibes</p>
+</header>
+
+<section>
+<h2>🍔 FULL MENU ORDER</h2>
+<div id="menu"></div>
+
+<div class="cart">
+<h3>🛒 Cart</h3>
+<div id="cart"></div>
+<h3>Total: Rs.<span id="total">0</span></h3>
+
+<input id="name" placeholder="Your Name">
+<input id="address" placeholder="Address">
+
+<select id="method">
+<option>Pickup</option>
+<option>Delivery</option>
+</select>
+
+<button onclick="orderNow()">Order via WhatsApp</button>
+</div>
+</section>
+
+<section>
+<h2>🎉 Party & Event Orders</h2>
+<div style="background:#0f172a;padding:20px;border-radius:10px;text-align:center;">
+<p>We take Birthday, School, Office & Special Event Orders</p>
+<a class="btn" href="https://wa.me/94777355924?text=Hi%20I%20want%20event%20order">Request Event Order</a>
+</div>
+</section>
+
+<section>
+<h2>📍 Location</h2>
+<iframe src="https://maps.google.com/maps?q=i7Uc8sxiBih9GdtP8&output=embed"></iframe>
+<h3 style="text-align:center;">📞 94 77 735 5924</h3>
+</section>
+
+<footer>
+<div class="social">
+<a href="#">📘</a>
+<a href="#">📸</a>
+<a href="#">🎵</a>
+</div>
+<p>© AG COOL SPOT</p>
+</footer>
+
+<a class="whatsapp" href="https://wa.me/94777355924">💬</a>
+
+<script>
+const items = [
+
+/* JUICES */
+{name:"Mango Juice",price:200},
+{name:"Avocado Juice",price:300},
+{name:"Wood Apple Juice",price:250},
+{name:"Mix Fruit Juice",price:300},
+
+/* LASSI */
+{name:"Plain Lassi",price:300},
+{name:"Mango Lassi",price:350},
+{name:"Avocado Lassi",price:350},
+
+/* MILKSHAKES */
+{name:"Vanilla Milkshake",price:300},
+{name:"Chocolate Milkshake",price:350},
+{name:"Blueberry Milkshake",price:350},
+{name:"Milo Milkshake",price:300},
+
+/* HOT DRINKS */
+{name:"Tea",price:200},
+{name:"Coffee",price:150},
+{name:"Nescafe",price:200},
+{name:"Hot Chocolate",price:350},
+
+/* SHAWARMA */
+{name:"Veg Shawarma",price:250},
+{name:"Chicken Shawarma",price:300},
+{name:"Crispy Chicken Shawarma",price:400},
+{name:"Prawns Shawarma",price:400},
+
+/* BURGERS */
+{name:"Veg Burger",price:250},
+{name:"Chicken Burger",price:350},
+{name:"Crispy Chicken Burger",price:350},
+{name:"Prawns Burger",price:350},
+
+/* SUBMARINE */
+{name:"Veg Submarine",price:200},
+{name:"Chicken Submarine",price:250},
+{name:"Crispy Chicken Submarine",price:350},
+{name:"Prawns Submarine",price:350},
+
+/* EXTRA */
+{name:"Cheese Slice",price:200}
+
+];
+
+let cart={};
+
+function renderMenu(){
+let html="";
+items.forEach((item,i)=>{
+html+=`
+<div class="item">
+${item.name} - Rs.${item.price}
+<div>
+<button onclick="changeQty(${i},-1)">-</button>
+<span id="q${i}">0</span>
+<button onclick="changeQty(${i},1)">+</button>
+</div>
+</div>`;
+});
+document.getElementById("menu").innerHTML=html;
+}
+
+function changeQty(i,change){
+let item=items[i];
+if(!cart[item.name]) cart[item.name]={qty:0,price:item.price};
+cart[item.name].qty+=change;
+if(cart[item.name].qty<=0) delete cart[item.name];
+document.getElementById("q"+i).innerText=cart[item.name]?.qty||0;
+updateCart();
+}
+
+function updateCart(){
+let html="",total=0;
+for(let key in cart){
+let item=cart[key];
+html+=`${key} x${item.qty} = Rs.${item.qty*item.price}<br>`;
+total+=item.qty*item.price;
+}
+document.getElementById("cart").innerHTML=html||"No items";
+document.getElementById("total").innerText=total;
+}
+
+function orderNow(){
+let name=document.getElementById("name").value;
+let address=document.getElementById("address").value;
+let method=document.getElementById("method").value;
+
+if(!name) return alert("Enter name");
+
+let msg="AG COOL SPOT ORDER:\n\n";
+for(let key in cart){
+let item=cart[key];
+msg+=`${key} x${item.qty} = Rs.${item.qty*item.price}\n`;
+}
+msg+=`\nTotal: Rs.${document.getElementById("total").innerText}`;
+msg+=`\nName: ${name}`;
+msg+=`\nMethod: ${method}`;
+msg+=`\nAddress: ${address}`;
+
+window.open("https://wa.me/94777355924?text="+encodeURIComponent(msg));
+}
+
+renderMenu();
+</script>
+
+</body>
+</html>
